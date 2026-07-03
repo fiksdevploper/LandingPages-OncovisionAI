@@ -801,6 +801,54 @@
             color: #6E8A9C;
         }
 
+        /* ---------- IMPACT / MANFAAT ---------- */
+        .impact-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width:900px) {
+            .impact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .impact-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 26px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .impact-card .impact-num {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--teal-strong);
+            letter-spacing: 0.06em;
+        }
+
+        .impact-card h3 {
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .impact-card p {
+            margin: 0;
+            color: var(--ink-soft);
+            font-size: 14.5px;
+        }
+
+        .impact-intro {
+            color: var(--ink-soft);
+            font-size: 15px;
+            max-width: 760px;
+            margin: -24px 0 40px;
+        }
+
         /* ---------- DISCLAIMER ---------- */
         .disclaimer-section {
             background: var(--amber-dim);
@@ -1252,6 +1300,42 @@
                     <span class="stack-pill">scikit-learn</span>
                     <span class="stack-pill">Chart.js</span>
                     <span class="stack-pill">HTML · CSS · JavaScript</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- MANFAAT & DAMPAK SOSIAL -->
+        <section id="dampak">
+            <div class="wrap">
+                <div class="section-head">
+                    <div class="eyebrow">Manfaat & Dampak Sosial</div>
+                    <h2>Kenapa alat skrining awal ini penting</h2>
+                    <p>Distribusi tenaga medis spesialis di Indonesia masih belum merata — banyak fasilitas kesehatan di
+                        luar kota besar belum memiliki radiolog atau onkolog tetap. OncoVision AI dikembangkan sebagai
+                        inovasi mahasiswa untuk membantu menjembatani keterbatasan itu lewat skrining awal yang cepat
+                        dan terjangkau.</p>
+                </div>
+
+                <div class="impact-grid">
+                    <div class="impact-card">
+                        <span class="impact-num">01</span>
+                        <h3>Menjangkau Wilayah dengan Keterbatasan Tenaga Spesialis</h3>
+                        <p>Tenaga medis umum di puskesmas atau klinik daerah bisa mendapat hasil skrining awal tanpa
+                            harus menunggu rujukan ke spesialis yang jaraknya jauh.</p>
+                    </div>
+                    <div class="impact-card">
+                        <span class="impact-num">02</span>
+                        <h3>Skrining Lebih Cepat, Tidak Perlu Antre Lama</h3>
+                        <p>Proses pembacaan citra dan data klinis yang biasanya memakan waktu bisa dipercepat, sehingga
+                            pasien mendapat gambaran awal kondisinya lebih cepat.</p>
+                    </div>
+                    <div class="impact-card">
+                        <span class="impact-num">03</span>
+                        <h3>Mendukung Keputusan Dokter, Bukan Menggantikannya</h3>
+                        <p>Semua hasil tetap harus dikonfirmasi tenaga medis berkualifikasi. Sistem ini dirancang
+                            sebagai alat bantu, sejalan dengan prinsip pemanfaatan AI yang bertanggung jawab di layanan
+                            kesehatan.</p>
+                    </div>
                 </div>
             </div>
         </section>
