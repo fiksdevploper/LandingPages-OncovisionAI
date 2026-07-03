@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OncoVision AI — Clinical Decision Support System</title>
+    <meta name="description"
+        content="OncoVision AI: deteksi batu ginjal, klasifikasi tumor otak, dan analisis risiko kanker payudara dalam satu dasbor multimodal.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #F5F7F8;
+            --surface: #FFFFFF;
+            --border: #DEE3E7;
+            --ink: #0B1420;
+            --ink-soft: #4B5A67;
+            --ink-faint: #8393A0;
+            --teal: #0C8C82;
+            --teal-strong: #086C64;
+            --teal-dim: #E4F3F1;
+            --amber: #C97A1E;
+            --amber-dim: #FBF0DF;
+            --amber-border: #EAC98C;
+            --navy-deep: #0A1622;
+            --navy-panel: #0E1D2C;
+            --grid-line: rgba(255, 255, 255, 0.06);
+            --radius: 10px;
+            --max: 1180px;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'IBM Plex Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: var(--font-body);
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        img,
+        svg {
+            max-width: 100%;
+            display: block;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--teal);
+            outline-offset: 3px;
+        }
+
+        .wrap {
+            max-width: var(--max);
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        section {
+            padding: 96px 0;
+        }
+
+        @media (max-width:720px) {
+            section {
+                padding: 64px 0;
+            }
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: var(--font-display);
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin: 0;
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--teal-strong);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .eyebrow::before {
+            content: "";
+            width: 16px;
+            height: 1px;
+            background: var(--teal);
+            display: inline-block;
+        }
+
+        .section-head {
+            max-width: 640px;
+            margin-bottom: 48px;
+        }
+
+        .section-head h2 {
+            font-size: clamp(24px, 3vw, 32px);
+            margin-bottom: 14px;
+        }
+
+        .section-head p {
+            color: var(--ink-soft);
+            font-size: 16px;
+            margin: 0;
+        }
+
+        /* ---------- NAV ---------- */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(245, 247, 248, 0.9);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            max-width: var(--max);
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .logo .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--teal);
+            box-shadow: 0 0 0 3px var(--teal-dim);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            font-size: 14px;
+            color: var(--ink-soft);
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            transition: color .15s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--ink);
+        }
+
+        .nav-cta {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 500;
+            background: var(--ink);
+            color: #fff;
+            padding: 9px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        @media (max-width:820px) {
+            .nav-links {
+                display: none;
+            }
+        }
+
+        /* ---------- BUTTONS ---------- */
+        .btn {
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 15px;
+            padding: 13px 22px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid transparent;
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: var(--teal);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(12, 140, 130, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: var(--teal-strong);
+        }
+
+        .btn-secondary {
+            background: #fff;
+            color: var(--ink);
+            border-color: var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--ink-faint);
+        }
+
+        .btn-arrow {
+            transition: transform .15s ease;
+        }
+
+        .btn:hover .btn-arrow {
+            transform: translateX(2px);
+        }
+
+        /* ---------- HERO ---------- */
+        .hero {
+            padding: 72px 0 96px;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            gap: 56px;
+            align-items: center;
+        }
+
+        @media (max-width:940px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 4.2vw, 48px);
+            line-height: 1.12;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 em {
+            font-style: normal;
+            color: var(--teal-strong);
+        }
+
+        .hero p.lede {
+            font-size: 17px;
+            color: var(--ink-soft);
+            max-width: 480px;
+            margin-bottom: 32px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .hero-note {
+            font-size: 13px;
+            color: var(--ink-faint);
+            font-family: var(--font-mono);
+        }
+
+        .hero-note a {
+            color: var(--teal-strong);
+            text-decoration: underline;
+        }
+
+        /* scan viewer signature element */
+        .scan-panel {
+            background: var(--navy-panel);
+            border-radius: 14px;
+            padding: 18px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #1B2E3F;
+            box-shadow: 0 30px 60px -20px rgba(10, 22, 34, 0.45);
+        }
+
+        .scan-hud-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: #6E8A9C;
+            letter-spacing: 0.04em;
+            margin-bottom: 12px;
+        }
+
+        .scan-hud-row .live {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #3FBDAE;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #3FBDAE;
+            animation: pulse 1.6s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.25;
+            }
+        }
+
+        .scan-frame {
+            position: relative;
+            aspect-ratio: 4/3.1;
+            border-radius: 8px;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 55% 42%, rgba(63, 189, 174, 0.16), transparent 55%),
+                linear-gradient(180deg, #0C1A26 0%, #081119 100%);
+            border: 1px solid #16283A;
+        }
+
+        .scan-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        .scan-blob {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 62%;
+            height: 62%;
+            transform: translate(-50%, -50%);
+            filter: blur(0.5px);
+            opacity: 0.9;
+        }
+
+        .scan-corner {
+            position: absolute;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: #5C7A8C;
+            letter-spacing: 0.03em;
+        }
+
+        .scan-corner.tl {
+            top: 10px;
+            left: 12px;
+        }
+
+        .scan-corner.tr {
+            top: 10px;
+            right: 12px;
+            text-align: right;
+        }
+
+        .scan-corner.bl {
+            bottom: 10px;
+            left: 12px;
+        }
+
+        .scan-corner.br {
+            bottom: 10px;
+            right: 12px;
+            text-align: right;
+        }
+
+        .scan-box {
+            position: absolute;
+            border: 1.5px dashed #3FBDAE;
+            border-radius: 3px;
+            stroke-dasharray: none;
+        }
+
+        .scan-box-label {
+            position: absolute;
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            color: #0A1622;
+            background: #3FBDAE;
+            padding: 2px 6px;
+            border-radius: 3px;
+            top: -20px;
+            left: -1.5px;
+            white-space: nowrap;
+        }
+
+        .scanline {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: linear-gradient(180deg, transparent, rgba(63, 189, 174, 0.10), transparent);
+            animation: sweep 3.2s linear infinite;
+        }
+
+        @keyframes sweep {
+            0% {
+                top: -70px;
+            }
+
+            100% {
+                top: 100%;
+            }
+        }
+
+        .scan-footer {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: #6E8A9C;
+            margin-top: 12px;
+        }
+
+        .scan-footer .conf {
+            color: #3FBDAE;
+            font-weight: 600;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .scanline {
+                animation: none;
+                display: none;
+            }
+
+            .live-dot {
+                animation: none;
+            }
+        }
+
+        /* ---------- MODULES ---------- */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width:900px) {
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .module-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 26px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transition: border-color .15s ease, transform .15s ease;
+        }
+
+        .module-card:hover {
+            border-color: var(--teal);
+            transform: translateY(-2px);
+        }
+
+        .module-id {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--teal-strong);
+            letter-spacing: 0.04em;
+        }
+
+        .module-card h3 {
+            font-size: 19px;
+            margin: 0;
+        }
+
+        .module-card .model-tag {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--ink-faint);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 3px 9px;
+            border-radius: 5px;
+            display: inline-block;
+            width: fit-content;
+        }
+
+        .module-card p {
+            margin: 0;
+            color: var(--ink-soft);
+            font-size: 14.5px;
+        }
+
+        .module-metric {
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .module-metric .val {
+            font-family: var(--font-mono);
+            font-weight: 600;
+            font-size: 17px;
+            color: var(--ink);
+        }
+
+        .module-metric .lbl {
+            font-size: 12px;
+            color: var(--ink-faint);
+        }
+
+        /* ---------- PROCESS ---------- */
+        .process {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .process-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0;
+        }
+
+        @media (max-width:900px) {
+            .process-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .process-step {
+            padding: 26px 24px;
+            border-right: 1px solid var(--border);
+            position: relative;
+        }
+
+        .process-row .process-step:last-child {
+            border-right: none;
+        }
+
+        @media (max-width:900px) {
+            .process-step {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .process-row .process-step:last-child {
+                border-bottom: none;
+            }
+        }
+
+        .process-step .tag {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--teal-strong);
+            letter-spacing: 0.06em;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .process-step h4 {
+            font-family: var(--font-display);
+            font-size: 16px;
+            margin: 0 0 8px;
+        }
+
+        .process-step p {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--ink-soft);
+        }
+
+        /* ---------- PERFORMANCE ---------- */
+        .perf-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width:860px) {
+            .perf-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .perf-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 26px;
+        }
+
+        .perf-card h4 {
+            font-family: var(--font-display);
+            font-size: 16px;
+            margin: 0 0 4px;
+        }
+
+        .perf-card .sub {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--ink-faint);
+            margin-bottom: 18px;
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 9px 6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.04em;
+            color: var(--ink-faint);
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        td {
+            font-family: var(--font-mono);
+            color: var(--ink-soft);
+        }
+
+        td:first-child,
+        th:first-child {
+            font-family: var(--font-body);
+            color: var(--ink);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-row .k {
+            color: var(--ink-soft);
+        }
+
+        .stat-row .v {
+            font-family: var(--font-mono);
+            font-weight: 600;
+        }
+
+        .caveat {
+            margin-top: 24px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            background: var(--amber-dim);
+            border: 1px solid var(--amber-border);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            font-size: 13.5px;
+            color: #6B4715;
+        }
+
+        .caveat strong {
+            color: #573A10;
+        }
+
+        /* ---------- TECH STACK ---------- */
+        .stack-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stack-pill {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 20px;
+            color: var(--ink-soft);
+        }
+
+        /* ---------- API ---------- */
+        .api-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width:860px) {
+            .api-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .code-panel {
+            background: var(--navy-deep);
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid #16283A;
+        }
+
+        .code-panel-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 16px;
+            border-bottom: 1px solid #16283A;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: #6E8A9C;
+        }
+
+        .code-panel-head .d {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #2A3F52;
+        }
+
+        .code-panel pre {
+            margin: 0;
+            padding: 18px 16px;
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            line-height: 1.65;
+            color: #B7E4DD;
+            overflow-x: auto;
+        }
+
+        .code-panel .k {
+            color: #3FBDAE;
+        }
+
+        .code-panel .s {
+            color: #E8C07D;
+        }
+
+        .code-panel .c {
+            color: #6E8A9C;
+        }
+
+        /* ---------- DISCLAIMER ---------- */
+        .disclaimer-section {
+            background: var(--amber-dim);
+            border-top: 1px solid var(--amber-border);
+            border-bottom: 1px solid var(--amber-border);
+        }
+
+        .disclaimer-box {
+            background: #fff;
+            border: 1px solid var(--amber-border);
+            border-radius: var(--radius);
+            padding: 32px;
+            max-width: 820px;
+        }
+
+        .disclaimer-box .eyebrow {
+            color: var(--amber);
+        }
+
+        .disclaimer-box .eyebrow::before {
+            background: var(--amber);
+        }
+
+        .disclaimer-box h2 {
+            font-size: 22px;
+            margin-bottom: 16px;
+        }
+
+        .disclaimer-box ul {
+            margin: 0;
+            padding-left: 20px;
+            color: var(--ink-soft);
+            font-size: 14.5px;
+        }
+
+        .disclaimer-box li {
+            margin-bottom: 10px;
+        }
+
+        .disclaimer-box li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ---------- DATASET ---------- */
+        .dataset-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .dataset-card h3 {
+            font-size: 19px;
+            margin-bottom: 8px;
+        }
+
+        .dataset-card p {
+            margin: 0;
+            color: var(--ink-soft);
+            font-size: 14.5px;
+            max-width: 460px;
+        }
+
+        /* ---------- FOOTER REAMPED ---------- */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 64px 0 48px 0;
+            background-color: var(--bg-subtle, #fafafa);
+            /* Opsional: memberi sedikit warna latar berbeda */
+        }
+
+        .footer-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1.5fr;
+            gap: 40px;
+            align-items: flex-start;
+        }
+
+        /* Kolom Branding */
+        .footer-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .brand-title {
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--ink);
+        }
+
+        .brand-desc {
+            font-size: 14px;
+            color: var(--ink-soft);
+            line-height: 1.5;
+            max-width: 360px;
+        }
+
+        /* Grouping & Judul Kolom */
+        .footer-nav-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .footer-nav-group h4 {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--ink);
+            margin: 0;
+        }
+
+        /* Profile Section */
+        .developer-profile {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+
+        .dev-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .dev-role {
+            font-size: 12px;
+            font-family: var(--font-mono);
+            color: var(--ink-faint);
+            background: var(--bg-badge, #eef2f6);
+            padding: 2px 8px;
+            border-radius: 4px;
+            width: max-content;
+        }
+
+        /* Link Navigasi */
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .footer-links a {
+            text-decoration: none;
+            color: var(--ink-soft);
+            transition: color 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--ink);
+        }
+
+        /* Meta Informasi */
+        .footer-meta {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--ink-faint);
+            margin-top: 12px;
+        }
+
+        /* Responsif untuk Layar Mobile */
+        @media (max-width: 768px) {
+            .footer-container {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+
+            .brand-desc {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="nav">
+            <div class="logo"><span class="dot"></span>OncoVision AI</div>
+            <nav class="nav-links">
+                <a href="#modul">Modul</a>
+                <a href="#cara-kerja">Cara Kerja</a>
+                <a href="#performa">Performa</a>
+                <a href="#api">API</a>
+                <a href="#disclaimer">Disclaimer</a>
+            </nav>
+            <a class="nav-cta" href="https://oncovision-ai.pages.dev/" target="_blank" rel="noopener">Uji Coba AI Kami
+                →</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- HERO -->
+        <section class="hero">
+            <div class="wrap hero-grid">
+                <div>
+                    <div class="eyebrow">Clinical Decision Support System</div>
+                    <h1><em>Multimodal AI</em> untuk skrining medis awal.</h1>
+                    <p class="lede">Satu sistem yang bisa membaca citra medis dan data klinis sekaligus — dipakai untuk
+                        skrining awal batu ginjal, tumor otak, dan risiko kanker payudara.</p>
+                    <div class="hero-actions">
+                        <a class="btn btn-primary" href="https://oncovision-ai.pages.dev/" target="_blank"
+                            rel="noopener">
+                            Buka Dashboard OncoVision AI <span class="btn-arrow">→</span>
+                        </a>
+                        <a class="btn btn-secondary" href="#dataset">
+                            Unduh Dataset Uji
+                        </a>
+                    </div>
+                    <div class="hero-note">Bukan alat diagnosis mandiri — lihat <a href="#disclaimer">disclaimer
+                            medis</a> sebelum digunakan.</div>
+                </div>
+
+                <div class="scan-panel">
+                    <div class="scan-hud-row">
+                        <span>MODE: OBJECT_DETECTION · MODEL: YOLOv8</span>
+                        <span class="live"><span class="live-dot"></span>INFERENCE</span>
+                    </div>
+                    <div class="scan-frame" id="scanFrame">
+                        <div class="scan-grid"></div>
+                        <svg class="scan-blob" viewBox="0 0 200 200">
+                            <defs>
+                                <filter id="noise">
+                                    <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="7"
+                                        result="n" />
+                                    <feColorMatrix in="n" type="matrix"
+                                        values="0 0 0 0 0.24  0 0 0 0 0.74  0 0 0 0 0.68  0 0 0 0.5 0" />
+                                </filter>
+                            </defs>
+                            <circle cx="100" cy="100" r="92" fill="#0C1F2C" />
+                            <circle cx="100" cy="100" r="92" filter="url(#noise)" />
+                            <circle cx="100" cy="100" r="92" fill="none" stroke="#1E3A4C" stroke-width="1" />
+                        </svg>
+                        <div class="scan-corner tl">AXIAL · SLICE 042/128</div>
+                        <div class="scan-corner tr">WL: 400&nbsp;&nbsp;WW: 1800</div>
+                        <div class="scan-corner bl">PATIENT: TEST_SAMPLE_09</div>
+                        <div class="scan-corner br">FOV: 220mm</div>
+                        <div class="scan-box" id="scanBox" style="left:38%;top:44%;width:22%;height:18%;opacity:0;">
+                            <span class="scan-box-label">kidney_stone <span id="confVal">0.00</span></span>
+                        </div>
+                        <div class="scanline"></div>
+                    </div>
+                    <div class="scan-footer">
+                        <span>objects_detected: <span id="objCount">0</span></span>
+                        <span>status: <span class="conf" id="statusTxt">memproses…</span></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULES -->
+        <section id="modul">
+            <div class="wrap">
+                <div class="section-head">
+                    <div class="eyebrow">Tiga Modul Diagnostik</div>
+                    <h2>Dirancang untuk tiga alur kerja klinis yang berbeda</h2>
+                    <p>Setiap modul memakai jenis model dan format input yang sesuai dengan karakteristik datanya
+                        masing-masing — bukan satu model generik untuk semua kasus.</p>
+                </div>
+
+                <div class="modules-grid">
+                    <div class="module-card">
+                        <div class="module-id">MOD-01 / KIDNEY-STONE</div>
+                        <h3>Deteksi Batu Ginjal</h3>
+                        <span class="model-tag">YOLOv8 · Object Detection</span>
+                        <p>Melokalisasi dan menghitung batu ginjal pada citra CT Scan / USG, lengkap dengan bounding box
+                            dan skor kepercayaan per objek.</p>
+                        <div class="module-metric">
+                            <div>
+                                <div class="val">~0.75</div>
+                                <div class="lbl">mAP@50</div>
+                            </div>
+                            <div>
+                                <div class="val">50</div>
+                                <div class="lbl">epochs</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-id">MOD-02 / BRAIN-TUMOR</div>
+                        <h3>Klasifikasi Tumor Otak</h3>
+                        <span class="model-tag">MobileNetV2 · Transfer Learning</span>
+                        <p>Mengklasifikasikan citra MRI otak ke dalam dua kelas: Normal dan Tumor, dengan precision
+                            tinggi untuk meminimalkan false positive.</p>
+                        <div class="module-metric">
+                            <div>
+                                <div class="val">90.0%</div>
+                                <div class="lbl">akurasi</div>
+                            </div>
+                            <div>
+                                <div class="val">0.93</div>
+                                <div class="lbl">precision (tumor)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-id">MOD-03 / BREAST-RISK</div>
+                        <h3>Analisis Risiko Kanker Payudara</h3>
+                        <span class="model-tag">Tabular Classifier · scikit-learn</span>
+                        <p>Mengestimasi tingkat risiko keganasan dari fitur data klinis terstruktur (CSV), mengembalikan
+                            label dan tingkat kepercayaan.</p>
+                        <div class="module-metric">
+                            <div>
+                                <div class="val">CSV</div>
+                                <div class="lbl">format input</div>
+                            </div>
+                            <div>
+                                <div class="val">JSON</div>
+                                <div class="lbl">format output</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROCESS -->
+        <section class="process" id="cara-kerja">
+            <div class="wrap" style="padding:8px 24px;">
+                <div class="section-head" style="padding-top:40px;">
+                    <div class="eyebrow">Alur Kerja</div>
+                    <h2>Dari input mentah sampai laporan terstruktur</h2>
+                </div>
+            </div>
+            <div class="wrap" style="padding:0;">
+                <div class="process-row">
+                    <div class="process-step">
+                        <span class="tag">STEP / 01</span>
+                        <h4>Unggah</h4>
+                        <p>Kirim citra medis (JPEG/PNG) atau data klinis (CSV/JSON) lewat dashboard atau langsung ke
+                            REST API.</p>
+                    </div>
+                    <div class="process-step">
+                        <span class="tag">STEP / 02</span>
+                        <h4>Pra-pemrosesan</h4>
+                        <p>Sistem menormalisasi dan menyiapkan input sesuai kebutuhan modul yang dipilih.</p>
+                    </div>
+                    <div class="process-step">
+                        <span class="tag">STEP / 03</span>
+                        <h4>Inferensi Model</h4>
+                        <p>Model terkait — YOLOv8, MobileNetV2, atau classifier tabular — memproses input secara
+                            real-time.</p>
+                    </div>
+                    <div class="process-step">
+                        <span class="tag">STEP / 04</span>
+                        <h4>Laporan Terstruktur</h4>
+                        <p>Hasil dikembalikan sebagai JSON yang jelas: label, confidence, dan detail lain yang dapat
+                            diinterpretasikan.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PERFORMANCE -->
+        <section id="performa">
+            <div class="wrap">
+                <div class="section-head">
+                    <div class="eyebrow">Performa & Transparansi</div>
+                    <h2>Angka yang kami ukur, bukan yang kami klaim</h2>
+                    <p>Semua metrik di bawah diambil langsung dari hasil evaluasi model, termasuk keterbatasannya.</p>
+                </div>
+
+                <div class="perf-grid">
+                    <div class="perf-card">
+                        <h4>Deteksi Batu Ginjal</h4>
+                        <span class="sub">YOLOv8 · label: Tas_Var</span>
+                        <div class="stat-row"><span class="k">mAP@50 (akhir)</span><span class="v">0.70 – 0.76</span>
+                        </div>
+                        <div class="stat-row"><span class="k">Epochs</span><span class="v">50</span></div>
+                        <div class="stat-row"><span class="k">Konvergensi stabil mulai</span><span class="v">epoch
+                                ~15</span></div>
+                        <div class="stat-row"><span class="k">Confidence range (inferensi)</span><span class="v">0.64 –
+                                0.71</span></div>
+                    </div>
+
+                    <div class="perf-card">
+                        <h4>Klasifikasi Tumor Otak</h4>
+                        <span class="sub">MobileNetV2 · validasi n=50</span>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Kelas</th>
+                                    <th>Precision</th>
+                                    <th>Recall</th>
+                                    <th>F1</th>
+                                    <th>N</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Normal</td>
+                                    <td>0.85</td>
+                                    <td>0.89</td>
+                                    <td>0.87</td>
+                                    <td>19</td>
+                                </tr>
+                                <tr>
+                                    <td>Tumor</td>
+                                    <td>0.93</td>
+                                    <td>0.90</td>
+                                    <td>0.92</td>
+                                    <td>31</td>
+                                </tr>
+                                <tr>
+                                    <td>Weighted avg</td>
+                                    <td>0.90</td>
+                                    <td>0.90</td>
+                                    <td>0.90</td>
+                                    <td>50</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="caveat">
+                    ⚠️ <span><strong>Konteks penting:</strong> akurasi modul tumor otak (90%) diukur pada 50 sampel
+                        validasi — jumlah yang relatif kecil. Angka ini menggambarkan performa pada dataset uji, bukan
+                        jaminan generalisasi ke populasi pasien yang lebih luas.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- TECH STACK -->
+        <section style="padding-top:0;">
+            <div class="wrap">
+                <div class="section-head">
+                    <div class="eyebrow">Tech Stack</div>
+                    <h2>Dibangun di atas tooling yang teruji</h2>
+                </div>
+                <div class="stack-list">
+                    <span class="stack-pill">Python 3.10+</span>
+                    <span class="stack-pill">FastAPI</span>
+                    <span class="stack-pill">Uvicorn</span>
+                    <span class="stack-pill">YOLOv8 (Ultralytics)</span>
+                    <span class="stack-pill">TensorFlow / Keras</span>
+                    <span class="stack-pill">OpenCV</span>
+                    <span class="stack-pill">NumPy · Pandas</span>
+                    <span class="stack-pill">scikit-learn</span>
+                    <span class="stack-pill">Chart.js</span>
+                    <span class="stack-pill">HTML · CSS · JavaScript</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- DATASET -->
+        <section id="dataset">
+            <div class="wrap">
+                <div class="dataset-card">
+                    <div>
+                        <h3>Dataset Uji</h3>
+                        <p>Kumpulan sampel citra (MRI, CT Scan) dan data CSV yang bisa dipakai untuk mencoba ketiga
+                            modul di dashboard tanpa data pasien asli.</p>
+                    </div>
+                    <a class="btn btn-primary" href="assets/data/sample data test ai.zip"
+                        download="sample data test ai.zip">Unduh Dataset (.zip) <span class="btn-arrow">↓</span></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- DISCLAIMER -->
+        <section class="disclaimer-section" id="disclaimer">
+            <div class="wrap">
+                <div class="disclaimer-box">
+                    <div class="eyebrow">Penting — Baca Sebelum Menggunakan</div>
+                    <h2>OncoVision AI adalah alat bantu, bukan alat diagnosis mandiri</h2>
+                    <ul>
+                        <li>Hasil analisis dari sistem ini <strong>tidak menggantikan</strong> diagnosis, penilaian,
+                            atau rekomendasi dari dokter maupun tenaga medis profesional yang berkualifikasi.</li>
+                        <li>Setiap keputusan klinis tetap sepenuhnya menjadi tanggung jawab tenaga medis yang menangani
+                            pasien.</li>
+                        <li>Model AI dalam sistem ini dilatih pada dataset tertentu dan memiliki keterbatasan performa
+                            pada kondisi klinis yang bervariasi di luar data tersebut.</li>
+                        <li>Penggunaan sistem ini untuk tujuan diagnosis akhir tanpa supervisi medis tidak dianjurkan
+                            dan dapat menimbulkan risiko bagi pasien.</li>
+                        <li>Sistem ini dikembangkan untuk keperluan penelitian, edukasi, dan pendukung skrining awal.
+                            Selalu konsultasikan hasil dengan profesional kesehatan yang kompeten.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="wrap footer-container">
+            <div class="footer-brand">
+                <span class="brand-title">OncoVision AI</span>
+                <p class="brand-desc">Platform analitik cerdas berbasis Machine Learning untuk mendukung diagnosis dan
+                    visualisasi data onkologi secara akurat.</p>
+                <div class="footer-meta">© 2026 OncoVision AI · Lisensi MIT</div>
+            </div>
+
+            <div class="footer-nav-group">
+                <h4>Aplikasi</h4>
+                <div class="footer-links">
+                    <a href="https://oncovision-ai.pages.dev/" target="_blank" rel="noopener">Dashboard</a>
+                    <a href="#" target="_blank" rel="noopener">Dokumentasi API</a>
+                    <a href="#" target="_blank" rel="noopener">Model Specs</a>
+                </div>
+            </div>
+
+            <div class="footer-nav-group">
+                <h4>Pengembang</h4>
+                <div class="developer-profile">
+                    <span class="dev-name">Muhammad Fikri</span>
+                    <span class="dev-role">Machine Learning Engineering Entusiast</span>
+                </div>
+                <div class="footer-links">
+                    <a href="https://fiksdev.pages.dev" target="_blank" rel="noopener">⚡ Personal Portfolio</a>
+                    <a href="https://github.com/fiksdevploper" target="_blank" rel="noopener">🐙 GitHub Profile</a>
+                    <a href="https://linkedin.com/" target="_blank" rel="noopener">💼 LinkedIn</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Animate the scan-viewer signature element: draw bounding box + tick confidence.
+        function playScan() {
+            const box = document.getElementById('scanBox');
+            const conf = document.getElementById('confVal');
+            const objCount = document.getElementById('objCount');
+            const statusTxt = document.getElementById('statusTxt');
+            if (!box) return;
+
+            box.style.transition = 'opacity .4s ease';
+            box.style.opacity = '1';
+            statusTxt.textContent = 'memproses…';
+            objCount.textContent = '0';
+            conf.textContent = '0.00';
+
+            let val = 0;
+            const target = 0.91;
+            const duration = 900;
+            const start = performance.now();
+
+            function tick(now) {
+                const p = Math.min((now - start) / duration, 1);
+                val = target * p;
+                conf.textContent = val.toFixed(2);
+                if (p < 1) {
+                    requestAnimationFrame(tick);
+                } else {
+                    conf.textContent = target.toFixed(2);
+                    objCount.textContent = '1';
+                    statusTxt.textContent = 'inference complete';
+                }
+            }
+            requestAnimationFrame(tick);
+        }
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduceMotion) {
+            const box = document.getElementById('scanBox');
+            if (box) { box.style.opacity = '1'; }
+            document.getElementById('confVal').textContent = '0.91';
+            document.getElementById('objCount').textContent = '1';
+            document.getElementById('statusTxt').textContent = 'inference complete';
+        } else {
+            window.addEventListener('load', () => setTimeout(playScan, 400));
+            setInterval(() => { if (!reduceMotion) playScan(); }, 6000);
+        }
+    </script>
+
+</body>
+
+</html>
